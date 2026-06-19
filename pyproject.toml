@@ -1,0 +1,26 @@
+[project]
+name = "sudo-broker"
+version = "0.1.0"
+description = "Privilege broker MCP server — safe, auditable sudo for Claude Code"
+readme = "README.md"
+authors = [
+    { name = "Benjamin Quinn", email = "benjamin.quinn92@gmail.com" }
+]
+requires-python = ">=3.10"
+dependencies = ["mcp"]
+
+[project.scripts]
+sudo-broker = "sudo_broker.__main__:main"
+
+[build-system]
+requires = ["uv_build>=0.10.2,<0.11.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "black>=26.5.1",
+]
+
+[tool.black]
+target-version = ["py310"]
+line-length = 100
