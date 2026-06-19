@@ -41,7 +41,11 @@ chmod +x "${OUT}"
 echo ""
 echo "==> Done: ${OUT}"
 echo ""
-echo "Add to your Claude Code MCP config (~/.claude.json or project .claude/settings.json):"
+echo "To install:"
+echo ""
+echo "  claude mcp add sudo-broker ${OUT}"
+echo ""
+echo "Or manually add to ~/.claude.json / .claude/settings.json:"
 echo ""
 cat <<JSON
 {

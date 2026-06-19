@@ -37,56 +37,55 @@ def _kdialog_available() -> bool:
 
 
 def _dialog_zenity(command: str, need_password: bool) -> Tuple[bool, Optional[str]]:
-    if need_password:
-        # Single dialog: shows command text + password field.
-        # zenity --forms outputs the field value to stdout on approve (rc 0),
-        # and exits with rc 1 on cancel.
-        text = f"Claude Code wants to run as root:\n\n    {command}\n\nEnter your sudo password to approve."
-        try:
-            result = subprocess.run(
-                [
-                    "zenity",
-                    "--forms",
-                    "--title=sudo-broker: Approve privileged command",
-                    f"--text={text}",
-                    "--add-password=sudo password",
-                    "--width=500",
-                ],
-                capture_output=True,
-                text=True,
-            )
-        except FileNotFoundError:
-            return False, None
-
-        if result.returncode != 0:
-            return False, None
-
-        password = result.stdout.rstrip("\n")
-        return True, password
-
-    else:
-        # Cache is valid — just ask approve/cancel, no password field.
-        text = (
-            f"Claude Code wants to run as root:\n\n    {command}\n\n"
-            "Your sudo credentials are cached. Approve?"
-        )
-        try:
-            result = subprocess.run(
+    title = "sudo-broker: Approve privileged command"
+    try:
+        if need_password:
+            # Step 1: show the command and ask approve/cancel.
+            # --question supports Enter-to-confirm natively.
+            confirm = subprocess.run(
                 [
                     "zenity",
                     "--question",
-                    "--title=sudo-broker: Approve privileged command",
-                    f"--text={text}",
+                    f"--title={title}",
+                    f"--text=Claude Code wants to run as root:\n\n    {command}\n\nApprove and enter your sudo password?",
                     "--ok-label=Approve",
                     "--cancel-label=Cancel",
                     "--width=500",
                 ],
                 capture_output=True,
             )
-        except FileNotFoundError:
-            return False, None
+            if confirm.returncode != 0:
+                return False, None
 
-        return result.returncode == 0, None
+            # Step 2: collect the password. --password submits on Enter.
+            pw_result = subprocess.run(
+                ["zenity", "--password", f"--title={title}"],
+                capture_output=True,
+                text=True,
+            )
+            if pw_result.returncode != 0:
+                return False, None
+
+            return True, pw_result.stdout.rstrip("\n")
+
+        else:
+            # Cache is valid — single approve/cancel dialog, no password needed.
+            result = subprocess.run(
+                [
+                    "zenity",
+                    "--question",
+                    f"--title={title}",
+                    f"--text=Claude Code wants to run as root:\n\n    {command}\n\nYour sudo credentials are cached. Approve?",
+                    "--ok-label=Approve",
+                    "--cancel-label=Cancel",
+                    "--width=500",
+                ],
+                capture_output=True,
+            )
+            return result.returncode == 0, None
+
+    except FileNotFoundError:
+        return False, None
 
 
 def _dialog_kdialog(command: str, need_password: bool) -> Tuple[bool, Optional[str]]:
