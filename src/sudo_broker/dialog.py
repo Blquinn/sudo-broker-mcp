@@ -123,10 +123,10 @@ def _dialog_kdialog(command: str, need_password: bool) -> Tuple[bool, Optional[s
 
 
 def _dialog_linux(command: str, need_password: bool) -> Tuple[bool, Optional[str]]:
-    if _zenity_available():
-        return _dialog_zenity(command, need_password)
     if _kdialog_available():
         return _dialog_kdialog(command, need_password)
+    if _zenity_available():
+        return _dialog_zenity(command, need_password)
     raise RuntimeError(
         "No dialog tool found. Install zenity (GNOME) or kdialog (KDE) — see README."
     )
